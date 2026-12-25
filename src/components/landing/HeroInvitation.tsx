@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
-import type { PointerEvent } from "react";
 import type { AnniversaryStory } from "@/data/anniversary";
 import { formatMonthYear, initialsOf, yearsCopy } from "@/lib/anniversary";
 import { ArrowUpRightIcon, BrandGlyph } from "@/components/Icons";
+import { useDepthTilt } from "@/hooks/use-depth-tilt";
 
 const SPARKS = [
   { left: "6%", top: "20%", size: 4, delay: "0s" },
@@ -19,47 +18,19 @@ const SPARKS = [
 ];
 
 export function HeroInvitation({ sample }: { sample: AnniversaryStory }) {
-  const cardRef = useRef<HTMLAnchorElement>(null);
+  const stageRef = useDepthTilt<HTMLDivElement>(5.4);
   const years = yearsCopy(sample.years);
 
-  const handleMove = (event: PointerEvent<HTMLAnchorElement>) => {
-    if (event.pointerType !== "mouse") return;
-    const card = cardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const px = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-    const py = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
-    card.classList.add("is-tilting");
-    card.style.setProperty("--rx", `${(0.5 - py) * 8 - 2}deg`);
-    card.style.setProperty("--ry", `${(px - 0.5) * 12 - 5}deg`);
-    card.style.setProperty("--mx", `${px * 100}%`);
-    card.style.setProperty("--my", `${py * 100}%`);
-  };
-
-  const handleLeave = () => {
-    const card = cardRef.current;
-    if (!card) return;
-    card.classList.remove("is-tilting");
-    card.style.removeProperty("--rx");
-    card.style.removeProperty("--ry");
-    card.style.removeProperty("--mx");
-    card.style.removeProperty("--my");
-  };
-
   return (
-    <div className="hero-stage">
+    <div className="hero-stage" ref={stageRef}>
       <div className="hero-stage__orbit hero-stage__orbit--a" aria-hidden="true" />
       <div className="hero-stage__orbit hero-stage__orbit--b" aria-hidden="true" />
       <div className="hero-stage__orbit hero-stage__orbit--c" aria-hidden="true" />
       <div className="hero-stage__glow" aria-hidden="true" />
 
       <Link
-        ref={cardRef}
         href="/story"
         className="invite"
-        onPointerMove={handleMove}
-        onPointerLeave={handleLeave}
-        onBlur={handleLeave}
         aria-label={`Open the sample anniversary journey for ${sample.from} and ${sample.to}`}
       >
         <span className="invite__arch" aria-hidden="true" />
