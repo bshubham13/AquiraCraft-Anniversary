@@ -443,7 +443,8 @@ export function resolveStoryHash(hash: string): HashResolution {
 
 export function buildStoryUrl(story: AnniversaryStory, baseHref: string): string {
   const url = new URL(baseHref);
-  url.pathname = "/story";
+  const basePath = url.pathname.replace(/\/story\/?$/, "").replace(/\/$/, "");
+  url.pathname = `${basePath}/story`;
   url.search = "";
   url.hash = `d=${encodeStory(story)}`;
   return url.toString();
