@@ -30,16 +30,15 @@ import {
   ReplayIcon,
   SparkleIcon,
 } from "@/components/Icons";
-import { NameSparks } from "./NameSparks";
-import { FinaleBurst } from "./FinaleBurst";
+import type { ParticleShape } from "./ParticleField";
 
 export const STORY_SECTIONS = [
-  { id: "names", number: "02", label: "The Names" },
-  { id: "years", number: "03", label: "The Years" },
-  { id: "reasons", number: "04", label: "The Reasons" },
-  { id: "letter", number: "05", label: "The Letter" },
-  { id: "vows", number: "06", label: "The Vows" },
-  { id: "forever", number: "07", label: "Forever" },
+  { id: "names", number: "02", label: "The Names", shape: "heart" },
+  { id: "years", number: "03", label: "The Years", shape: "drift" },
+  { id: "reasons", number: "04", label: "The Reasons", shape: "drift" },
+  { id: "letter", number: "05", label: "The Letter", shape: "drift" },
+  { id: "vows", number: "06", label: "The Vows", shape: "rings" },
+  { id: "forever", number: "07", label: "Forever", shape: "bloom" },
 ] as const;
 
 export type StorySectionId = (typeof STORY_SECTIONS)[number]["id"];
@@ -65,8 +64,6 @@ const FINALE_SPARKS = [
   { left: "95%", top: "46%", size: 3, delay: "2.2s", duration: "4.3s" },
 ] as const;
 
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-
 export function StoryJourney({
   story,
   isSample,
@@ -75,7 +72,7 @@ export function StoryJourney({
 }: {
   story: AnniversaryStory;
   isSample: boolean;
-  onStageChange: (id: StorySectionId) => void;
+  onStageChange: (id: StorySectionId, shape: ParticleShape) => void;
   onReplay: () => void;
 }) {
   const rootRef = useRef<HTMLElement>(null);
@@ -119,7 +116,7 @@ export function StoryJourney({
             "data-stage",
           ) as StorySectionId | null;
           const meta = STORY_SECTIONS.find((item) => item.id === id);
-          if (meta) onStageChange(meta.id);
+          if (meta) onStageChange(meta.id, meta.shape);
         });
       },
       { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
@@ -139,76 +136,40 @@ export function StoryJourney({
     setupGsap();
 
     const ctx = gsap.context(() => {
-      gsap.to(".story__beams", {
-        yPercent: -16,
-        ease: "none",
-        scrollTrigger: {
-          trigger: root,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: true,
-        },
-      });
-      gsap.to(".story__dust", {
-        yPercent: -26,
-        ease: "none",
-        scrollTrigger: {
-          trigger: root,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: true,
-        },
-      });
-
       const intro = gsap.timeline({
         defaults: { ease: "expo.out" },
-        delay: 0.08,
+        delay: 0.2,
       });
       intro
-        .from(".names__eyebrow", { opacity: 0, y: 14, duration: 0.65 })
-        .from(".names__meta", { opacity: 0, y: 14, duration: 0.7 }, "-=0.42")
-        .from(".names__scroll", { opacity: 0, y: 10, duration: 0.62 }, "-=0.44");
-
-      const namesTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: ".stage--names",
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 0.55,
-          invalidateOnRefresh: true,
-        },
-      });
-      namesTl.to(
-        ".names__pin",
-        {
-          scale: 1.2,
-          yPercent: -7,
-          opacity: 0,
-          filter: "blur(7px)",
-          ease: "power1.in",
-          duration: 0.38,
-        },
-        0.62,
-      );
-      namesTl.to(
-        ".names__halo",
-        { scale: 1.32, opacity: 0.35, ease: "none", duration: 0.38 },
-        0.62,
-      );
+        .from(".names__eyebrow", { opacity: 0, y: 16, duration: 0.8 })
+        .from(
+          ".names__line",
+          { opacity: 0, y: 56, duration: 1.3, stagger: 0.12 },
+          "-=0.45",
+        )
+        .from(
+          ".names__meta",
+          { opacity: 0, y: 18, duration: 0.85 },
+          "-=0.85",
+        )
+        .from(
+          ".names__scroll",
+          { opacity: 0, y: 12, duration: 0.7 },
+          "-=0.6",
+        );
 
       gsap.utils
         .toArray<HTMLElement>(".stage__head", root)
         .forEach((head) => {
           gsap.from(head.children, {
             opacity: 0,
-            y: 28,
-            duration: 0.85,
+            y: 34,
+            duration: 0.95,
             ease: "expo.out",
             stagger: 0.08,
-            clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: head,
-              start: "top 90%",
+              start: "top 82%",
               once: true,
             },
           });
@@ -216,211 +177,71 @@ export function StoryJourney({
 
       gsap.from(".reasons__grid .reason", {
         opacity: 0,
-        y: 30,
+        y: 34,
         scale: 0.985,
-        duration: 0.8,
+        duration: 0.9,
         ease: "expo.out",
-        stagger: 0.075,
-        clearProps: "transform,opacity",
+        stagger: 0.09,
         scrollTrigger: {
           trigger: ".reasons__grid",
-          start: "top 90%",
+          start: "top 82%",
           once: true,
         },
       });
 
-      gsap
-        .timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: ".stage--reasons",
-            start: "top 96%",
-            end: "bottom 6%",
-            scrub: 0.5,
-            invalidateOnRefresh: true,
-          },
-        })
-        .fromTo(
-          ".reasons",
-          { y: 78, scale: 0.94, opacity: 0, filter: "blur(10px)" },
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            filter: "blur(0px)",
-            duration: 0.24,
-            ease: "power2.out",
-          },
-        )
-        .to(".reasons", { duration: 0.56 })
-        .to(".reasons", {
-          y: -46,
-          scale: 0.97,
-          opacity: 0,
-          filter: "blur(8px)",
-          duration: 0.2,
-          ease: "power2.in",
-        });
-
-      gsap
-        .timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: ".stage--letter",
-            start: "top 98%",
-            end: "bottom 12%",
-            scrub: 0.55,
-            invalidateOnRefresh: true,
-          },
-        })
-        .fromTo(
-          ".letter-wrap",
-          {
-            y: 120,
-            scale: 0.82,
-            rotateX: 6,
-            opacity: 0,
-            filter: "blur(12px)",
-            transformPerspective: 1200,
-            transformOrigin: "50% 40%",
-          },
-          {
-            y: 0,
-            scale: 1,
-            rotateX: 0,
-            opacity: 1,
-            filter: "blur(0px)",
-            duration: 0.34,
-            ease: "power2.out",
-          },
-        )
-        .to(".letter-wrap", { duration: 0.46 })
-        .to(".letter-wrap", {
-          y: -50,
-          scale: 1.03,
-          opacity: 0,
-          filter: "blur(7px)",
-          duration: 0.2,
-          ease: "power2.in",
-        });
-
-      const letterReveal = gsap.timeline({
+      const letterTimeline = gsap.timeline({
         defaults: { ease: "expo.out" },
         scrollTrigger: {
           trigger: ".letter",
-          start: "top 86%",
+          start: "top 74%",
           once: true,
         },
       });
-      letterReveal
-        .from(".letter", { opacity: 0, y: 44, scale: 0.985, duration: 0.95 })
+      letterTimeline
+        .from(".letter", {
+          opacity: 0,
+          y: 56,
+          scale: 0.985,
+          duration: 1.1,
+        })
         .from(
           ".letter__sent",
           {
             opacity: 0,
-            duration: 0.4,
+            duration: 0.55,
             ease: "power2.out",
-            stagger: 0.028,
+            stagger: 0.055,
           },
-          "-=0.55",
+          "-=0.5",
         )
         .from(
           ".letter__sign",
-          { opacity: 0, y: 12, duration: 0.6 },
-          "-=0.25",
+          { opacity: 0, y: 14, duration: 0.7 },
+          "-=0.2",
         );
 
       gsap.from(".vows__reveal", {
         opacity: 0,
-        y: 30,
-        duration: 0.85,
+        y: 36,
+        duration: 1,
         ease: "expo.out",
-        stagger: 0.08,
-        clearProps: "transform,opacity",
+        stagger: 0.09,
         scrollTrigger: {
           trigger: ".stage--vows",
-          start: "top 86%",
+          start: "top 66%",
           once: true,
         },
       });
 
-      gsap
-        .timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: ".stage--vows",
-            start: "top 96%",
-            end: "bottom 10%",
-            scrub: 0.55,
-            invalidateOnRefresh: true,
-          },
-        })
-        .fromTo(
-          ".vows",
-          { y: 70, scale: 0.92, opacity: 0, filter: "blur(9px)" },
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            filter: "blur(0px)",
-            duration: 0.28,
-            ease: "power2.out",
-          },
-        )
-        .to(".vows", { duration: 0.52 })
-        .to(".vows", {
-          y: -40,
-          scale: 1.04,
-          opacity: 0,
-          filter: "blur(6px)",
-          duration: 0.2,
-          ease: "power2.in",
-        });
-
-      gsap.to(".vows__rings svg", {
-        rotate: 2.5,
-        yPercent: -4,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".stage--vows",
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: ".stage--finale",
-            start: "top 96%",
-            end: "center 60%",
-            scrub: 0.55,
-            invalidateOnRefresh: true,
-          },
-        })
-        .fromTo(
-          ".finale",
-          { y: 84, scale: 0.9, opacity: 0, filter: "blur(11px)" },
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            filter: "blur(0px)",
-            ease: "power2.out",
-          },
-        );
-
       gsap.from(".finale__reveal", {
         opacity: 0,
-        y: 34,
-        duration: 0.9,
+        y: 40,
+        duration: 1.05,
         ease: "expo.out",
-        stagger: 0.09,
-        clearProps: "transform,opacity",
+        stagger: 0.1,
         scrollTrigger: {
           trigger: ".stage--finale",
-          start: "top 78%",
+          start: "top 64%",
           once: true,
         },
       });
@@ -431,34 +252,10 @@ export function StoryJourney({
     mm.add("(min-width: 880px)", () => {
       const section = root.querySelector<HTMLElement>(".stage--years");
       const track = root.querySelector<HTMLElement>(".years__track");
-      const pin = root.querySelector<HTMLElement>(".years__pin");
-      const viewport = root.querySelector<HTMLElement>(".years__viewport");
-      if (!section || !track || !pin) return;
-      const cards = Array.from(
-        track.querySelectorAll<HTMLElement>(".year-card"),
-      );
-
-      const updateFocus = () => {
-        const viewportWidth = viewport?.clientWidth ?? window.innerWidth;
-        const viewportRect = viewport?.getBoundingClientRect();
-        const center =
-          (viewportRect?.left ?? 0) + viewportWidth / 2;
-        const reach = viewportWidth * 0.62;
-        cards.forEach((card) => {
-          const rect = card.getBoundingClientRect();
-          const cardCenter = rect.left + rect.width / 2;
-          const focus = clamp01(
-            1 - Math.abs(cardCenter - center) / reach,
-          );
-          card.style.setProperty("--focus", focus.toFixed(3));
-        });
-      };
+      if (!section || !track) return;
 
       gsap.to(track, {
-        x: () => {
-          const viewportWidth = viewport?.clientWidth ?? window.innerWidth;
-          return -Math.max(0, track.scrollWidth - viewportWidth);
-        },
+        x: () => -Math.max(0, track.scrollWidth - window.innerWidth),
         ease: "none",
         scrollTrigger: {
           trigger: section,
@@ -466,63 +263,20 @@ export function StoryJourney({
           end: "bottom bottom",
           scrub: 0.7,
           invalidateOnRefresh: true,
-          onUpdate: updateFocus,
-          onRefresh: updateFocus,
         },
       });
-
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 0.5,
-            invalidateOnRefresh: true,
-          },
-        })
-        .to(
-          pin,
-          {
-            scale: 1.05,
-            opacity: 0,
-            filter: "blur(6px)",
-            ease: "power1.in",
-            duration: 0.16,
-          },
-          0.84,
-        );
-
-      gsap.to(".years__atmosphere", {
-        yPercent: -10,
-        xPercent: -3,
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-
-      window.requestAnimationFrame(updateFocus);
-
-      return () => {
-        cards.forEach((card) => card.style.removeProperty("--focus"));
-      };
     });
 
     mm.add("(max-width: 879px)", () => {
       gsap.from(".years__track .year-card", {
         opacity: 0,
-        y: 34,
-        duration: 0.85,
+        y: 42,
+        duration: 0.95,
         ease: "expo.out",
-        stagger: 0.07,
-        clearProps: "transform,opacity",
+        stagger: 0.08,
         scrollTrigger: {
           trigger: ".years__track",
-          start: "top 90%",
+          start: "top 82%",
           once: true,
         },
       });
@@ -546,48 +300,38 @@ export function StoryJourney({
         data-stage="names"
         aria-labelledby="names-title"
       >
-        <div className="names__pin">
-          <div className="names__halo" aria-hidden="true" />
-          <span
-            className="names__ornament names__ornament--a"
-            aria-hidden="true"
-          >
+        <div className="names__halo" aria-hidden="true" />
+        <span className="names__ornament names__ornament--a" aria-hidden="true">
+          <SparkleIcon />
+        </span>
+        <span className="names__ornament names__ornament--b" aria-hidden="true">
+          <SparkleIcon />
+        </span>
+
+        <div className="container names">
+          <p className="eyebrow names__eyebrow">
             <SparkleIcon />
-          </span>
-          <span
-            className="names__ornament names__ornament--b"
-            aria-hidden="true"
-          >
-            <SparkleIcon />
-          </span>
+            For {story.to} · from {story.from}
+          </p>
 
-          <NameSparks />
+          <h1 id="names-title" className="names__title">
+            <span className="names__line">{story.from}</span>
+            <span className="names__line names__line--amp">&amp;</span>
+            <span className="names__line">{story.to}</span>
+          </h1>
 
-          <div className="container names">
-            <p className="eyebrow names__eyebrow">
-              <SparkleIcon />
-              For {story.to} · from {story.from}
-            </p>
+          <p className="names__meta">
+            <span>{yearsInfo.ofUs}</span>
+            <span className="names__dot" aria-hidden="true">
+              ·
+            </span>
+            <span>Since {formatMonthYear(story.since)}</span>
+          </p>
 
-            <h1 id="names-title" className="names__title">
-              <span className="names__line">{story.from}</span>
-              <span className="names__line names__line--amp">&amp;</span>
-              <span className="names__line">{story.to}</span>
-            </h1>
-
-            <p className="names__meta">
-              <span>{yearsInfo.ofUs}</span>
-              <span className="names__dot" aria-hidden="true">
-                ·
-              </span>
-              <span>Since {formatMonthYear(story.since)}</span>
-            </p>
-
-            <p className="names__scroll" aria-hidden="true">
-              Scroll gently
-              <ArrowDownIcon />
-            </p>
-          </div>
+          <p className="names__scroll" aria-hidden="true">
+            Scroll gently
+            <ArrowDownIcon />
+          </p>
         </div>
       </section>
 
@@ -597,12 +341,6 @@ export function StoryJourney({
         aria-labelledby="years-title"
       >
         <div className="years__pin">
-          <div className="years__atmosphere" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-
           <div className="container stage__head years__head">
             <p className="eyebrow">03 — The Years</p>
             <h2 id="years-title" className="stage__title">
@@ -615,48 +353,30 @@ export function StoryJourney({
             </p>
           </div>
 
-          <div className="years__viewport">
-            <ol className="years__track" aria-label="The chapters of us">
-              {chapters.map((chapter, index) => (
-                <li className="year-card" key={chapter.title}>
-                  <figure className="year-card__figure">
-                    <div className="year-card__frame-wrap">
-                      <span
-                        className="year-card__portal"
-                        aria-hidden="true"
-                      />
-                      <div className="year-card__frame">
-                        <div className="year-card__art">
-                          <PhotoArt variant={chapter.art} />
-                        </div>
-                        <span
-                          className="year-card__sheen"
-                          aria-hidden="true"
-                        />
-                        <span
-                          className="year-card__index"
-                          aria-hidden="true"
-                        >
-                          0{index + 1}
-                        </span>
-                        <span className="year-card__marker">
-                          {markers[index]}
-                        </span>
-                        <span
-                          className="year-card__doorway"
-                          aria-hidden="true"
-                        />
-                      </div>
+          <ol className="years__track" aria-label="The chapters of us">
+            {chapters.map((chapter, index) => (
+              <li className="year-card" key={chapter.title}>
+                <figure className="year-card__figure">
+                  <div className="year-card__frame">
+                    <div className="year-card__art">
+                      <PhotoArt variant={chapter.art} />
                     </div>
-                    <figcaption className="year-card__caption">
-                      <h3 className="year-card__title">{chapter.title}</h3>
-                      <p className="year-card__text">{chapter.caption}</p>
-                    </figcaption>
-                  </figure>
-                </li>
-              ))}
-            </ol>
-          </div>
+                    <span className="year-card__sheen" aria-hidden="true" />
+                    <span className="year-card__index" aria-hidden="true">
+                      0{index + 1}
+                    </span>
+                    <span className="year-card__marker">
+                      {markers[index]}
+                    </span>
+                  </div>
+                  <figcaption className="year-card__caption">
+                    <h3 className="year-card__title">{chapter.title}</h3>
+                    <p className="year-card__text">{chapter.caption}</p>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -741,7 +461,6 @@ export function StoryJourney({
         aria-labelledby="letter-title"
       >
         <div className="container letter-wrap">
-          <div className="letter__portal" aria-hidden="true" />
           <div className="stage__head letter-head">
             <p className="eyebrow">05 — The Letter</p>
             <h2 id="letter-title" className="stage__title">
@@ -791,7 +510,6 @@ export function StoryJourney({
         data-stage="vows"
         aria-labelledby="vows-title"
       >
-        <div className="vows__halo" aria-hidden="true" />
         <div className="container vows">
           <p className="eyebrow vows__reveal">06 — The Vows</p>
           <h2
@@ -884,15 +602,6 @@ export function StoryJourney({
         data-stage="forever"
         aria-labelledby="forever-title"
       >
-        <div className="finale__bloom" aria-hidden="true">
-          <span className="finale__rays" />
-          <span className="finale__ring finale__ring--a" />
-          <span className="finale__ring finale__ring--b" />
-          <span className="finale__ring finale__ring--c" />
-          <span className="finale__core" />
-        </div>
-        <FinaleBurst />
-
         <div className="finale__sparkles" aria-hidden="true">
           {FINALE_SPARKS.map((spark, index) => (
             <span
@@ -919,19 +628,9 @@ export function StoryJourney({
               I choose you.
             </span>
           </h2>
-
-          <div className="finale__crest finale__reveal">
-            <p className="finale__names">
-              <span>{story.from}</span>
-              <em>&amp;</em>
-              <span>{story.to}</span>
-            </p>
-            <p className="finale__years">{yearsInfo.ofUs}</p>
-          </div>
-
           <p className="finale__sub finale__reveal">
-            {dayCountLabel} of us, since {formatMonthYear(story.since)}.{" "}
-            <span className="finale__sub-final">And every one after.</span>
+            For {story.to}, from {story.from} — {dayCountLabel} of us, since{" "}
+            {formatMonthYear(story.since)}. And every one after.
           </p>
 
           <div className="finale__actions finale__reveal">

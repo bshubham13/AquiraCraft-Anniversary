@@ -222,9 +222,9 @@
   row-gap: 0.35rem;
   margin-top: 1.55rem;
   color: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.15em;
   line-height: 1.5;
   text-transform: uppercase;
 }
@@ -278,9 +278,6 @@
     rgba(2, 21, 16, 0) 69%
   );
   filter: blur(10px);
-  translate: calc(var(--tilt-px, 0px) * -0.85)
-    calc(var(--tilt-py, 0px) * -0.85);
-  will-change: translate;
 }
 
 .hero-stage__orbit {
@@ -293,8 +290,6 @@
 .hero-stage__orbit--a {
   width: 94%;
   aspect-ratio: 1;
-  translate: calc(var(--tilt-px, 0px) * -0.32)
-    calc(var(--tilt-py, 0px) * -0.32);
 }
 
 .hero-stage__orbit--b {
@@ -303,16 +298,12 @@
   border-color: rgba(236, 201, 135, 0.15);
   border-style: dashed;
   animation: slow-spin 80s linear infinite;
-  translate: calc(var(--tilt-px, 0px) * 0.22)
-    calc(var(--tilt-py, 0px) * 0.22);
 }
 
 .hero-stage__orbit--c {
   width: 110%;
   aspect-ratio: 1;
   border-color: rgba(236, 201, 135, 0.07);
-  translate: calc(var(--tilt-px, 0px) * 0.48)
-    calc(var(--tilt-py, 0px) * 0.48);
 }
 
 @keyframes slow-spin {
@@ -382,15 +373,23 @@
     inset 0 1px 0 rgba(255, 246, 226, 0.2);
   color: var(--ivory);
   text-align: center;
-  transform: rotateX(calc(var(--tilt-rx, 0deg) - 2deg))
-    rotateY(calc(var(--tilt-ry, 0deg) - 5deg)) rotateZ(-1.2deg);
+  transform: rotateX(var(--rx, -2deg)) rotateY(var(--ry, -5deg))
+    rotateZ(-1.2deg);
   transform-style: preserve-3d;
   transition:
+    transform 0.6s var(--ease-expo),
     border-color 0.3s var(--ease-soft),
     box-shadow 0.4s var(--ease-soft);
   animation: invite-float 9s ease-in-out infinite;
   will-change: transform;
   -webkit-tap-highlight-color: transparent;
+}
+
+.invite.is-tilting {
+  transition:
+    transform 0.12s linear,
+    border-color 0.3s var(--ease-soft),
+    box-shadow 0.4s var(--ease-soft);
 }
 
 .invite:hover {
@@ -416,8 +415,6 @@
 
 .invite__arch {
   inset: 64px 36px 86px;
-  translate: calc(var(--tilt-px, 0px) * -0.16)
-    calc(var(--tilt-py, 0px) * -0.16);
   border: 1px solid rgba(236, 201, 135, 0.18);
   border-radius: 999px 999px 22px 22px;
   background: radial-gradient(
@@ -438,7 +435,7 @@
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(
-    440px circle at var(--tilt-gx, 74%) var(--tilt-gy, 16%),
+    440px circle at var(--mx, 74%) var(--my, 16%),
     rgba(255, 244, 220, 0.22) 0%,
     rgba(255, 244, 220, 0) 46%
   );
@@ -471,9 +468,9 @@
   gap: 0.75rem;
   width: 100%;
   color: var(--gold-200);
-  font-size: 0.62rem;
+  font-size: 0.54rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.19em;
   line-height: 1.4;
   text-transform: uppercase;
 }
@@ -498,8 +495,6 @@
 
 .invite__seal {
   flex: none;
-  translate: calc(var(--tilt-px, 0px) * 0.2)
-    calc(var(--tilt-py, 0px) * 0.2);
   width: clamp(72px, 6.2vw, 88px);
   height: clamp(72px, 6.2vw, 88px);
   margin-top: clamp(18px, 2.4vw, 30px);
@@ -569,9 +564,9 @@
 
 .invite__kicker {
   color: var(--gold-300);
-  font-size: 0.68rem;
+  font-size: 0.58rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.19em;
   line-height: 1.5;
   text-transform: uppercase;
 }
@@ -649,9 +644,9 @@
   margin-top: auto;
   padding-top: 1.2rem;
   color: var(--gold-200);
-  font-size: 0.68rem;
+  font-size: 0.6rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   line-height: 1.4;
   text-transform: uppercase;
 }
@@ -674,8 +669,6 @@
 .hero-chip {
   position: absolute;
   z-index: 4;
-  translate: calc(var(--tilt-px, 0px) * 1.3) calc(var(--tilt-py, 0px) * 1.3);
-  will-change: translate;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -687,7 +680,7 @@
     0 18px 35px -18px rgba(0, 0, 0, 0.72),
     inset 0 1px 0 rgba(255, 246, 226, 0.1);
   color: var(--ivory-soft);
-  font-size: 0.72rem;
+  font-size: 0.67rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1.3;
@@ -698,7 +691,7 @@
 
 .hero-chip--years {
   top: 5%;
-  right: -1.9rem;
+  right: 0;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.05rem;
@@ -708,9 +701,9 @@
 
 .hero-chip__label {
   color: var(--gold-300);
-  font-size: 0.64rem;
+  font-size: 0.53rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
@@ -1024,7 +1017,7 @@
   border-radius: 999px;
   background: rgba(3, 24, 18, 0.5);
   color: var(--gold-200);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   line-height: 1.3;
@@ -1067,9 +1060,9 @@
 
 .field__label {
   color: var(--gold-200);
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   font-weight: 600;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.17em;
   line-height: 1.4;
   text-transform: uppercase;
 }
@@ -1185,9 +1178,9 @@
 
 .years-readout__label {
   color: var(--gold-300);
-  font-size: 0.66rem;
+  font-size: 0.56rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   line-height: 1.4;
   text-transform: uppercase;
 }
@@ -1247,9 +1240,9 @@
   border: 1px solid rgba(236, 201, 135, 0.22);
   border-radius: 999px;
   color: var(--gold-200);
-  font-size: 0.66rem;
+  font-size: 0.59rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   line-height: 1.4;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1654,12 +1647,6 @@
   }
 }
 
-@media (min-width: 561px) and (max-width: 900px) {
-  .hero-chip--years {
-    right: -2.4rem;
-  }
-}
-
 @media (max-width: 560px) {
   .landing__link--quiet {
     display: none;
@@ -1698,8 +1685,8 @@
   }
 
   .landing-hero__note {
-    font-size: 0.66rem;
-    letter-spacing: 0.1em;
+    font-size: 0.62rem;
+    letter-spacing: 0.11em;
   }
 
   .landing-hero__note span + span::before {
@@ -1728,9 +1715,8 @@
   }
 
   .invite__top {
-    gap: 0.35rem;
-    font-size: 0.62rem;
-    letter-spacing: 0.06em;
+    font-size: 0.49rem;
+    letter-spacing: 0.15em;
   }
 
   .invite__names {
@@ -1738,19 +1724,18 @@
   }
 
   .invite__cta {
-    font-size: 0.64rem;
-    letter-spacing: 0.13em;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
     padding-top: 1rem;
   }
 
   .hero-chip {
-    font-size: 0.68rem;
+    font-size: 0.62rem;
     padding: 0.48rem 0.72rem;
   }
 
   .hero-chip--years {
-    top: -2rem;
-    right: 0.2rem;
+    top: 3%;
     padding: 0.5rem 0.8rem;
   }
 
@@ -1851,8 +1836,8 @@
   }
 
   .creator__photos-tag {
-    font-size: 0.64rem;
-    letter-spacing: 0.09em;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
   }
 
   .link-result {
