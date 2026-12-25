@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
+import type { CSSProperties } from "react";
 import type { AnniversaryStory } from "@/data/anniversary";
 import { resolveStoryHash, sampleStory } from "@/lib/anniversary";
 import { gsap, prefersReducedMotion, setupGsap } from "@/lib/story-motion";
@@ -16,17 +16,25 @@ import {
   SoundOnIcon,
 } from "@/components/Icons";
 import { SealedGate } from "./SealedGate";
+import { SilkBackdrop } from "./SilkBackdrop";
 import {
   STORY_SECTIONS,
   StoryJourney,
   type StorySectionId,
 } from "./StoryJourney";
-import type { ParticleShape } from "./ParticleField";
 
-const ParticleField = dynamic(
-  () => import("./ParticleField").then((module) => module.ParticleField),
-  { ssr: false },
-);
+const OPEN_STREAKS = [
+  { angle: -14, delay: 0.02 },
+  { angle: 18, delay: 0.1 },
+  { angle: 42, delay: 0.04 },
+  { angle: -38, delay: 0.14 },
+  { angle: 72, delay: 0.06 },
+  { angle: -68, delay: 0.12 },
+  { angle: 108, delay: 0.02 },
+  { angle: -106, delay: 0.16 },
+  { angle: 144, delay: 0.08 },
+  { angle: -142, delay: 0.04 },
+] as const;
 
 type Phase = "loading" | "gate" | "open" | "invalid";
 
@@ -35,9 +43,7 @@ export function StoryExperience() {
   const [story, setStory] = useState<AnniversaryStory | null>(null);
   const [isSample, setIsSample] = useState(true);
   const [runId, setRunId] = useState(0);
-  const [shape, setShape] = useState<ParticleShape>("heart");
   const [activeStage, setActiveStage] = useState<StorySectionId>("names");
-  const [particlesOn, setParticlesOn] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
   const sound = useAmbientSound();
 
@@ -48,7 +54,6 @@ export function StoryExperience() {
       const resolution = resolveStoryHash(window.location.hash);
       if (resolution.kind === "invalid") {
         setStory(null);
-        setParticlesOn(false);
         setPhase("invalid");
         return;
       }
@@ -64,9 +69,7 @@ export function StoryExperience() {
 
       setStory(nextStory);
       setIsSample(resolution.kind === "sample");
-      setShape("heart");
       setActiveStage("names");
-      setParticlesOn(false);
 
       if (reduced) {
         setRunId((value) => value + 1);
@@ -89,14 +92,6 @@ export function StoryExperience() {
       window.removeEventListener("hashchange", onHashChange);
     };
   }, []);
-
-  useEffect(() => {
-    if (phase !== "open" || !story) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const wait = window.setTimeout(() => setParticlesOn(true), 260);
-    return () => window.clearTimeout(wait);
-  }, [phase, story, runId]);
 
   useEffect(() => {
     if (phase !== "open") return;
@@ -132,37 +127,43 @@ export function StoryExperience() {
   const openJourney = useCallback(() => {
     setPhase("open");
     setRunId((value) => value + 1);
-    setShape("heart");
     setActiveStage("names");
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, []);
 
   const replay = useCallback(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    setParticlesOn(false);
-    setShape("heart");
     setActiveStage("names");
     setPhase("gate");
   }, []);
 
-  const handleStageChange = useCallback(
-    (id: StorySectionId, nextShape: ParticleShape) => {
-      setActiveStage(id);
-      setShape(nextShape);
-    },
-    [],
-  );
+  const handleStageChange = useCallback((id: StorySectionId) => {
+    setActiveStage(id);
+  }, []);
 
   const activeMeta =
     STORY_SECTIONS.find((section) => section.id === activeStage) ??
     STORY_SECTIONS[0];
 
   return (
-    <div className={`story${phase === "gate" ? " is-sealed" : ""}`}>
+    <div
+      className={`story${phase === "gate" ? " is-sealed" : ""}${
+        phase === "open" ? " is-open" : ""
+      }`}
+    >
       <div className="story__atmosphere" aria-hidden="true">
         <div className="story__silk story__silk--a" />
         <div className="story__silk story__silk--b" />
         <div className="story__stars" />
+        <SilkBackdrop />
+        <div className="story__beams">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+        <div className="story__dust" />
+        <div className="story__vignette" />
         <div className="grain" />
       </div>
 
@@ -211,15 +212,19 @@ export function StoryExperience() {
             Skip to the journey
           </a>
 
-          {particlesOn && (
-            <div
-              className="story__particles"
-              data-shape={shape}
-              aria-hidden="true"
-            >
-              <ParticleField shape={shape} />
-            </div>
-          )}
+          <div className="story__rush" aria-hidden="true" key={runId}>
+            {OPEN_STREAKS.map((streak, index) => (
+              <span
+                key={index}
+                style={
+                  {
+                    "--angle": `${streak.angle}deg`,
+                    "--delay": `${streak.delay}s`,
+                  } as CSSProperties
+                }
+              />
+            ))}
+          </div>
 
           <header className="story-top">
             <div className="story-top__progress" aria-hidden="true">
